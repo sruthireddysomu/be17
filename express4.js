@@ -1,0 +1,42 @@
+// server.js
+const express = require('express');
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+app.use(express.json());
+
+// In-memory profile store
+const profiles = [];
+
+// POST /profile — create and store profile
+app.post('/profile', (req, res) => {
+  const { name, age } = req.body;
+  if (!name || !age) {
+    return res.status(400).json({ error: 'Name and age are required.' });
+  }
+
+  profiles.push({ name, age });
+  res.status(201).json({ name, age, status: 'Profile created' });
+});
+
+// GET /profile/:name — retrieve profile by name
+app.get('/profile/:name', (req, res) => {
+  const { name } = req.params;
+  const profile = profiles.find(p => p.name.toLowerCase() === name.toLowerCase());
+
+  if (profile) {
+    res.status(200).json(profile);
+  } else {
+    res.status(404).json({ error: 'Profile not found' });
+  }
+});
+
+// ✅ NEW: GET /profiles — list all profiles
+app.get('/profiles', (req, res) => {
+  res.status(200).json(profiles);
+});
+
+// Start server
+app.listen(PORT, () => {
+  console.log(`🚀 Server running at http://localhost:${PORT}`);
+});
